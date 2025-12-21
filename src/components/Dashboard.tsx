@@ -7,6 +7,7 @@ import {
 } from '@/lib/cadence';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ContactAvatar } from '@/components/ContactAvatar';
 
 export function Dashboard() {
   const { contacts, loading } = useContacts();
@@ -94,12 +95,19 @@ export function Dashboard() {
               {readyToReconnect.map((contact) => (
                 <div
                   key={contact.id}
-                  className="flex justify-between items-center p-3 bg-slate-50 rounded-lg"
+                  className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg"
                 >
-                  <div>
-                    <div className="font-medium text-slate-900">
-                      {contact.name}
-                    </div>
+                  <ContactAvatar
+                    imageKey={contact.imageKey}
+                    name={contact.name}
+                    size="sm"
+                  />
+                  <div className="flex-1">
+                    <Link to={`/contacts/${contact.id}`}>
+                      <div className="font-medium text-slate-900 hover:text-blue-600 transition-colors">
+                        {contact.name}
+                      </div>
+                    </Link>
                     <div className="text-sm text-slate-600">
                       {contact.relationshipTag}
                     </div>

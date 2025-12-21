@@ -3,10 +3,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { generateClient } from 'aws-amplify/data';
 import type { Schema } from '../../amplify/data/resource';
 
-const client = generateClient<Schema>();
-
 export function useInteractions(contactId?: string) {
   const queryClient = useQueryClient();
+  const client = generateClient<Schema>();
 
   // Query for interactions
   const {
@@ -31,36 +30,14 @@ export function useInteractions(contactId?: string) {
   // Set up subscriptions
   useEffect(() => {
     const createSub = client.models.Interaction.onCreate().subscribe({
-      next: (interaction) => {
-        // Update all interactions query
-        queryClient.setQueryData(
-          ['interactions'],
-          (old: Schema['Interaction']['type'][] = []) => [...old, interaction]
-        );
-        // Update specific contact interactions query if it matches
-        if (contactId && interaction.contactId === contactId) {
-          queryClient.setQueryData(
-            ['interactions', contactId],
-            (old: Schema['Interaction']['type'][] = []) => [...old, interaction]
-          );
-        }
+      next: () => {
+        queryClient.invalidateQueries({ queryKey: ['interactions'] });
       },
     });
 
     const deleteSub = client.models.Interaction.onDelete().subscribe({
-      next: (interaction) => {
-        queryClient.setQueryData(
-          ['interactions'],
-          (old: Schema['Interaction']['type'][] = []) =>
-            old.filter((i) => i.id !== interaction.id)
-        );
-        if (contactId) {
-          queryClient.setQueryData(
-            ['interactions', contactId],
-            (old: Schema['Interaction']['type'][] = []) =>
-              old.filter((i) => i.id !== interaction.id)
-          );
-        }
+      next: () => {
+        queryClient.invalidateQueries({ queryKey: ['interactions'] });
       },
     });
 
@@ -68,7 +45,7 @@ export function useInteractions(contactId?: string) {
       createSub.unsubscribe();
       deleteSub.unsubscribe();
     };
-  }, [queryClient, contactId]);
+  }, [queryClient]);
 
   // Mutations
   const createInteractionMutation = useMutation({

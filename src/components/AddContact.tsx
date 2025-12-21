@@ -4,11 +4,13 @@ import { useContacts } from '@/hooks/useContacts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ImageUpload } from '@/components/ImageUpload';
 
 export function AddContact() {
   const navigate = useNavigate();
   const { createContact } = useContacts();
   const [loading, setLoading] = useState(false);
+  const [tempContactId] = useState(() => `temp-${Date.now()}`);
   const [formData, setFormData] = useState({
     name: '',
     relationshipTag: '',
@@ -18,6 +20,7 @@ export function AddContact() {
       | 'quarterly'
       | 'yearly',
     notes: '',
+    imageKey: null as string | null,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,6 +34,7 @@ export function AddContact() {
         relationshipTag: formData.relationshipTag.trim(),
         preferredCadence: formData.preferredCadence,
         notes: formData.notes.trim() || undefined,
+        imageKey: formData.imageKey || undefined,
       });
       navigate('/contacts');
     } catch (error) {
@@ -40,7 +44,7 @@ export function AddContact() {
     }
   };
 
-  const handleChange = (field: string, value: string) => {
+  const handleChange = (field: string, value: string | null) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -63,6 +67,12 @@ export function AddContact() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
+            <ImageUpload
+              currentImageKey={formData.imageKey || undefined}
+              onImageChange={(imageKey) => handleChange('imageKey', imageKey)}
+              contactId={tempContactId}
+            />
+
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
                 Name *

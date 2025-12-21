@@ -8,6 +8,7 @@ const schema = a.schema({
       preferredCadence: a.enum(['weekly', 'monthly', 'quarterly', 'yearly']),
       lastContactedAt: a.datetime(),
       notes: a.string(), // life context notes
+      imageKey: a.string(), // S3 key for profile image
       interactions: a.hasMany('Interaction', 'contactId'),
       createdAt: a.datetime(),
       updatedAt: a.datetime(),

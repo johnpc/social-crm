@@ -38,11 +38,11 @@ export function calculateCadenceStatus(
 export function getCadenceStatusText(status: CadenceStatus): string {
   switch (status) {
     case 'fresh':
-      return 'Still fresh';
+      return 'Fresh';
     case 'nice-time-soon':
-      return 'Nice time soon';
+      return 'Soon';
     case 'good-time-to-reconnect':
-      return 'Good time to reconnect';
+      return 'Reconnect';
   }
 }
 

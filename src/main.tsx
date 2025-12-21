@@ -12,8 +12,11 @@ Amplify.configure(outputs);
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: Infinity, // Never consider data stale
+      gcTime: Infinity, // Never garbage collect
       refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
     },
   },
 });
