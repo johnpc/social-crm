@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useContacts } from '@/hooks/useContacts';
 import { useInteractions } from '@/hooks/useInteractions';
+import { useMessageGeneration } from '@/hooks/useMessageGeneration';
 import {
   calculateCadenceStatus,
   getCadenceStatusText,
@@ -19,6 +20,8 @@ export function ContactDetail() {
   const navigate = useNavigate();
   const { contacts, updateContact, deleteContact } = useContacts();
   const { interactions, createInteraction } = useInteractions(id);
+  const { generateMessage, isGenerating, generatedMessage, clearMessage } =
+    useMessageGeneration();
 
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -117,6 +120,13 @@ export function ContactDetail() {
           <Button variant="outline">← Back to Contacts</Button>
         </Link>
         <div className="flex gap-2">
+          <Button
+            onClick={() => generateMessage(contact.id)}
+            disabled={isGenerating}
+            className="bg-blue-600 hover:bg-blue-700"
+          >
+            {isGenerating ? 'Generating...' : 'Generate Message'}
+          </Button>
           <Button
             onClick={() => setShowNotesInput(true)}
             className="bg-green-400 hover:bg-green-500"
@@ -296,6 +306,36 @@ export function ContactDetail() {
                   }}
                 >
                   Cancel
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {generatedMessage && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Generated Message</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="p-4 bg-slate-50 rounded-lg border">
+                <p className="text-slate-900 whitespace-pre-wrap">
+                  {generatedMessage}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() =>
+                    navigator.clipboard.writeText(generatedMessage)
+                  }
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  Copy Message
+                </Button>
+                <Button variant="outline" onClick={clearMessage}>
+                  Clear
                 </Button>
               </div>
             </div>

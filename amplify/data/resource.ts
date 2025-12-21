@@ -24,6 +24,20 @@ const schema = a.schema({
       createdAt: a.datetime(),
     })
     .authorization((allow) => [allow.owner()]),
+
+  generateMessage: a
+    .query()
+    .arguments({
+      contactId: a.string().required(),
+    })
+    .returns(
+      a.customType({
+        message: a.string().required(),
+        contactName: a.string().required(),
+      })
+    )
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function('generateMessage')),
 });
 
 export type Schema = ClientSchema<typeof schema>;
