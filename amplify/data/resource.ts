@@ -1,4 +1,5 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+import { generateMessage } from '../functions/generate-message/resource';
 
 const schema = a.schema({
   Contact: a
@@ -23,7 +24,8 @@ const schema = a.schema({
       notes: a.string(), // optional breadcrumb note
       createdAt: a.datetime(),
     })
-    .authorization((allow) => [allow.owner()]),
+    .authorization((allow) => [allow.owner()])
+    .secondaryIndexes((index) => [index('contactId')]),
 
   generateMessage: a
     .query()
@@ -37,7 +39,7 @@ const schema = a.schema({
       })
     )
     .authorization((allow) => [allow.authenticated()])
-    .handler(a.handler.function('generateMessage')),
+    .handler(a.handler.function(generateMessage)),
 });
 
 export type Schema = ClientSchema<typeof schema>;

@@ -75,6 +75,8 @@ export function useContacts() {
       updateSub.unsubscribe();
       deleteSub.unsubscribe();
     };
+    // client.models.Contact is a stable reference from Amplify client, must be omitted to prevent unnecessary re-renders
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queryClient]);
 
   // Mutations

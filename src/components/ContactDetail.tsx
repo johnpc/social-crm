@@ -14,18 +14,20 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ImageUpload } from '@/components/ImageUpload';
 import { ContactAvatar } from '@/components/ContactAvatar';
+import { MessageModal } from '@/components/MessageModal';
 
 export function ContactDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { contacts, updateContact, deleteContact } = useContacts();
   const { interactions, createInteraction } = useInteractions(id);
-  const { generateMessage, isGenerating, generatedMessage, clearMessage } =
+  const { generateMessage, isGenerating, generatedMessage } =
     useMessageGeneration();
 
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showNotesInput, setShowNotesInput] = useState(false);
+  const [showMessageModal, setShowMessageModal] = useState(false);
   const [interactionNotes, setInteractionNotes] = useState('');
   const [editData, setEditData] = useState({
     name: '',
@@ -120,25 +122,31 @@ export function ContactDetail() {
           <Button variant="outline">← Back to Contacts</Button>
         </Link>
         <div className="flex gap-2">
-          <Button
-            onClick={() => generateMessage(contact.id)}
-            disabled={isGenerating}
-            className="bg-blue-600 hover:bg-blue-700"
-          >
-            {isGenerating ? 'Generating...' : 'Generate Message'}
-          </Button>
-          <Button
-            onClick={() => setShowNotesInput(true)}
-            className="bg-green-400 hover:bg-green-500"
-          >
-            We Talked
-          </Button>
           {!isEditing && (
             <Button variant="outline" onClick={handleEdit}>
               Edit
             </Button>
           )}
         </div>
+      </div>
+
+      <div className="flex gap-2 justify-center">
+        <Button
+          onClick={async () => {
+            await generateMessage(contact.id);
+            setShowMessageModal(true);
+          }}
+          disabled={isGenerating}
+          className="bg-blue-400 hover:bg-blue-500"
+        >
+          {isGenerating ? 'Generating...' : 'Generate Message'}
+        </Button>
+        <Button
+          onClick={() => setShowNotesInput(true)}
+          className="bg-green-400 hover:bg-green-500"
+        >
+          We Talked
+        </Button>
       </div>
 
       <Card>
@@ -313,35 +321,11 @@ export function ContactDetail() {
         </Card>
       )}
 
-      {generatedMessage && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Generated Message</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="p-4 bg-slate-50 rounded-lg border">
-                <p className="text-slate-900 whitespace-pre-wrap">
-                  {generatedMessage}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  onClick={() =>
-                    navigator.clipboard.writeText(generatedMessage)
-                  }
-                  className="bg-blue-600 hover:bg-blue-700"
-                >
-                  Copy Message
-                </Button>
-                <Button variant="outline" onClick={clearMessage}>
-                  Clear
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <MessageModal
+        open={showMessageModal}
+        onOpenChange={setShowMessageModal}
+        message={generatedMessage}
+      />
 
       {interactions.length > 0 && (
         <Card>

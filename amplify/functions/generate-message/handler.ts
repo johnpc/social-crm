@@ -1,61 +1,39 @@
 import type { Schema } from '../../data/resource';
 import { Agent, tool } from '@strands-agents/sdk';
 import { z } from 'zod';
-import { Amplify } from 'aws-amplify';
-import { generateClient } from 'aws-amplify/data';
+import {
+  DynamoDBClient,
+  GetItemCommand,
+  QueryCommand,
+} from '@aws-sdk/client-dynamodb';
+import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 
-Amplify.configure(
-  {
-    API: {
-      GraphQL: {
-        endpoint: process.env.AMPLIFY_DATA_GRAPHQL_ENDPOINT!,
-        region: process.env.AWS_REGION!,
-        defaultAuthMode: 'identityPool',
-      },
-    },
-  },
-  {
-    Auth: {
-      credentialsProvider: {
-        getCredentialsAndIdentityId: async () => ({
-          credentials: {
-            accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-            sessionToken: process.env.AWS_SESSION_TOKEN!,
-          },
-        }),
-        clearCredentialsAndIdentityId: () => {
-          /* noop */
-        },
-      },
-    },
-  }
-);
-
-const client = generateClient<Schema>();
+const dynamodb = new DynamoDBClient({ region: process.env.AWS_REGION });
 
 type Handler = Schema['generateMessage']['functionHandler'];
 
-const SYSTEM_PROMPT = `You are a warm, thoughtful friend helping someone stay in touch with people they care about.
+const SYSTEM_PROMPT = `Generate ONLY the message text to send to a friend. No explanations, no quotes, no extra text.
 
-Your job is to generate a single, copy-pasteable message that feels natural, genuine, and human. The message should:
+The message should:
+- Be 1-2 sentences maximum
+- Sound completely natural and casual
+- Always include a specific topic or activity, never generic "how are you"
+- Can reference their notes or recent interactions if relevant
+- NEVER make up fake details not provided in the tools
 
-- Be warm and friendly, never pushy or guilt-driven
-- Sound like it's coming from a real person, not a bot
-- Be appropriate for the relationship and context
-- Include a gentle reason to reconnect (shared memory, life update, simple check-in)
-- Be the right length - not too short (feels impersonal) or too long (feels overwhelming)
-- End with an easy, low-pressure way to respond
+Examples of good messages:
+- "Wanted to give you an update on my new job!"
+- "Any chance you're free for coffee this weekend?"
+- "How did your presentation go?"
+- "Thinking of trying that new restaurant - want to join?"
 
-NEVER mention:
-- That this is AI-generated
-- Cadence, schedules, or "staying in touch" systems
-- Being "overdue" or "should have" language
-- Productivity or networking
+Examples of bad messages:
+- "How are you?" (too generic)
+- "Hope you're doing well" (no topic)
+- Anything with quotes around it
+- Multiple paragraphs
 
-The tone should feel like: "Hey, I was thinking about you and wanted to reach out" rather than "I'm following up because it's been X days."
-
-Generate ONE message only. Make it feel completely natural and human.`;
+Return ONLY the message text, nothing else.`;
 
 export const handler: Handler = async (event) => {
   const { contactId } = event.arguments;
@@ -71,43 +49,43 @@ export const handler: Handler = async (event) => {
     // Create tools for the agent
     const tools = [
       tool({
-        name: 'get_contact_profile',
-        description: 'Get contact information and relationship context',
+        name: 'get_contact_info',
+        description: 'Get contact name, relationship, and any notes about them',
         inputSchema: z.object({}),
         callback: async () => {
           return JSON.stringify({
             name: contactData.contact.name,
-            relationshipTag: contactData.contact.relationshipTag,
-            notes: contactData.contact.notes || '',
-            preferredCadence: contactData.contact.preferredCadence,
-            lastContactedAt: contactData.contact.lastContactedAt,
+            relationship: contactData.contact.relationshipTag,
+            notes: contactData.contact.notes || 'No specific notes',
+            lastContacted: contactData.contact.lastContactedAt,
           });
         },
       }),
       tool({
         name: 'get_recent_interactions',
-        description: 'Get recent interaction history with this contact',
+        description: 'Get recent conversations and what was discussed',
         inputSchema: z.object({}),
         callback: async () => {
           return JSON.stringify(
-            contactData.interactions.map((interaction) => ({
-              date: interaction.interactionDate,
-              notes: interaction.notes || 'Had a conversation',
-              createdAt: interaction.createdAt,
+            contactData.interactions.slice(0, 3).map((interaction) => ({
+              date: (interaction as { interactionDate: string })
+                .interactionDate,
+              notes:
+                (interaction as { notes?: string }).notes ||
+                'General conversation',
             }))
           );
         },
       }),
     ];
 
-    // Create agent and generate message
     const agent = new Agent({
       systemPrompt: SYSTEM_PROMPT,
       tools: tools,
     });
 
     const response = await agent.invoke(
-      `Please generate a warm, natural message to reconnect with ${contactData.contact.name}. Use the tools to understand our relationship and recent interactions, then create a single copy-pasteable message I can send.`
+      `Generate a message for ${contactData.contact.name}. Use the tools to check their info and recent interactions, then return ONLY the message text.`
     );
 
     // Extract message content from response
@@ -143,19 +121,41 @@ export const handler: Handler = async (event) => {
 async function getContactWithInteractions(contactId: string) {
   try {
     // Fetch contact
-    const contactResponse = await client.models.Contact.get({ id: contactId });
-    if (!contactResponse.data) {
+    const contactResponse = await dynamodb.send(
+      new GetItemCommand({
+        TableName: process.env.CONTACT_TABLE_NAME!,
+        Key: marshall({ id: contactId }),
+      })
+    );
+
+    if (!contactResponse.Item) {
       throw new Error('Contact not found');
     }
 
-    // Fetch interactions for this contact
-    const interactionsResponse = await client.models.Interaction.list({
-      filter: { contactId: { eq: contactId } },
-    });
+    const contact = unmarshall(contactResponse.Item);
+
+    // Fetch interactions for this contact using correct GSI name
+    const interactionsResponse = await dynamodb.send(
+      new QueryCommand({
+        TableName: process.env.INTERACTION_TABLE_NAME!,
+        IndexName: 'interactionsByContactId',
+        KeyConditionExpression: 'contactId = :contactId',
+        ExpressionAttributeValues: marshall({
+          ':contactId': contactId,
+        }),
+        ScanIndexForward: false, // Most recent first
+        Limit: 5,
+      })
+    );
+
+    const interactions =
+      interactionsResponse.Items?.map((item) =>
+        unmarshall(item as Record<string, unknown>)
+      ) || [];
 
     return {
-      contact: contactResponse.data,
-      interactions: interactionsResponse.data || [],
+      contact,
+      interactions,
     };
   } catch (error) {
     console.error('Error fetching contact data:', error);

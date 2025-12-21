@@ -45,6 +45,8 @@ export function useInteractions(contactId?: string) {
       createSub.unsubscribe();
       deleteSub.unsubscribe();
     };
+    // client.models.Interaction is a stable reference from Amplify client, must be omitted to prevent unnecessary re-renders
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queryClient]);
 
   // Mutations
