@@ -65,13 +65,13 @@
 - [x] Update last contacted date automatically
 - [x] Show interaction timeline for each contact
 
-## Phase 7: Message Suggestions (AI Integration)
+## Phase 7: Message Suggestions (AI Integration) ✅
 
-- [ ] Install and configure Strands SDK
-- [ ] Create message generation service
-- [ ] Build message suggestion UI
-- [ ] Implement message editing before sending
-- [ ] Add different message types (check-in, invite, etc.)
+- [x] Install and configure Strands SDK
+- [x] Create message generation service
+- [x] Build message suggestion UI
+- [x] Implement message editing before sending
+- [x] Add different message types (check-in, invite, etc.)
 
 ## Phase 8: Polish & UX
 
