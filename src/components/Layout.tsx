@@ -17,6 +17,7 @@ export function Layout({ children }: LayoutProps) {
   const navItems = [
     { path: '/', label: 'Dashboard' },
     { path: '/contacts', label: 'Contacts' },
+    { path: '/settings', label: 'Settings' },
   ];
 
   return (

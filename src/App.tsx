@@ -6,6 +6,7 @@ import { Dashboard } from './components/Dashboard';
 import { ContactList } from './components/ContactList';
 import { AddContact } from './components/AddContact';
 import { ContactDetail } from './components/ContactDetail';
+import { Settings } from './components/Settings';
 
 function App() {
   const { user } = useAuthenticator((context) => [context.user]);
@@ -22,6 +23,7 @@ function App() {
           <Route path="/contacts" element={<ContactList />} />
           <Route path="/contacts/add" element={<AddContact />} />
           <Route path="/contacts/:id" element={<ContactDetail />} />
+          <Route path="/settings" element={<Settings />} />
         </Routes>
       </Layout>
     </Router>
