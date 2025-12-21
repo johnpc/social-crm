@@ -104,7 +104,8 @@ npx shadcn@latest add [component-name]
 
 - **React Hooks** - Use custom hooks for reusable logic
 - **Provider Pattern** - Use React Context providers for shared state
-- **React Query/TanStack** - Use for server state management to prevent prop drilling
+- **React Query/TanStack** - Use for server state management with Amplify subscriptions
+- **Real-time Updates** - Amplify subscriptions automatically update React Query cache
 - **Avoid prop drilling** - Prefer context providers and hooks over passing props through multiple levels
 
 ### TypeScript Guidelines

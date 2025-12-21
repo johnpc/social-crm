@@ -1,14 +1,28 @@
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useAuthenticator } from '@aws-amplify/ui-react';
 import { LandingPage } from './components/LandingPage';
+import { Layout } from './components/Layout';
 import { Dashboard } from './components/Dashboard';
+import { ContactList } from './components/ContactList';
+import { AddContact } from './components/AddContact';
 
 function App() {
   const { user } = useAuthenticator((context) => [context.user]);
 
+  if (!user) {
+    return <LandingPage />;
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      {user ? <Dashboard /> : <LandingPage />}
-    </div>
+    <Router>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/contacts" element={<ContactList />} />
+          <Route path="/contacts/add" element={<AddContact />} />
+        </Routes>
+      </Layout>
+    </Router>
   );
 }
 

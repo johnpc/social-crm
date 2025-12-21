@@ -1,38 +1,43 @@
-# Social CRM Development Plan
+# jpc.crm Development Plan
 
 ## Phase 1: Foundation & Setup ✅
 
 - [x] Initialize Vite React TypeScript project
 - [x] Set up ESLint, Prettier, Husky, lint-staged
 - [x] Configure AWS Amplify Gen2 with data models
-- [x] Set up shadcn/ui with Tailwind CSS
+- [x] Set up shadcn/ui with Tailwind CSS v3
 - [x] Define tech stack and coding guidelines
+- [x] Establish flat UI design system (slate/blue palette)
+- [x] Remove conflicting Vite default CSS
 
 ## Phase 1.5: Authentication & Landing ✅
 
-- [x] Create warm, gentle landing page explaining app philosophy
+- [x] Create warm, gentle landing page with jpc.crm branding
 - [x] Set up Amplify authentication UI components
 - [x] Design sign-up/sign-in flow with privacy emphasis
-- [x] Create gentle onboarding flow for new users
-- [x] Add empty states and welcome messaging
-- [x] Include privacy policy and data handling information
+- [x] Fix authentication redirect after sign-up
+- [x] Implement flat UI design with solid colors (no gradients)
+- [x] Add feature cards with clean, minimal design
+- [x] Document theming strategy in README
 
-## Phase 2: Core Data Layer
+## Phase 2: Core Data Layer ✅
 
-- [ ] Install and configure React Router
-- [ ] Install date-fns for date calculations
-- [ ] Generate Amplify client types
-- [ ] Create custom hooks for Amplify data operations
-- [ ] Set up error handling patterns
-- [ ] Create Contact and Interaction data services
+- [x] Install and configure React Router
+- [x] Install date-fns for date calculations
+- [x] Generate Amplify client types
+- [x] Create custom hooks for Amplify data operations
+- [x] Set up error handling patterns
+- [x] Create Contact and Interaction data services
+- [x] Implement cadence calculation logic
 
-## Phase 3: Basic UI Structure
+## Phase 3: Basic UI Structure ✅
 
-- [ ] Set up routing structure (Dashboard, Contacts, Add Contact)
-- [ ] Create main layout component
-- [ ] Add navigation between pages
-- [ ] Create basic contact list view
-- [ ] Add contact form with shadcn/ui Form components
+- [x] Set up routing structure (Dashboard, Contacts, Add Contact)
+- [x] Create main layout component with navigation
+- [x] Add navigation between pages
+- [x] Create basic contact list view with status indicators
+- [x] Add contact form with validation
+- [x] Implement dashboard with contact status overview
 
 ## Phase 4: Contact Management
 
