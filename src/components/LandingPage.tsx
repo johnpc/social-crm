@@ -42,7 +42,10 @@ export function LandingPage() {
 
     try {
       await signIn({ username: email, password });
-      // User will be automatically redirected by useAuthenticator
+      // Force a small delay to ensure auth state updates
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign in failed');
     } finally {
