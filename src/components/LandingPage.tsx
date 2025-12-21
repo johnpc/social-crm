@@ -61,6 +61,10 @@ export function LandingPage() {
         confirmationCode,
       });
       await signIn({ username: email, password });
+      // Force a small delay to ensure auth state updates
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Confirmation failed');
     } finally {
@@ -70,32 +74,67 @@ export function LandingPage() {
 
   if (mode === 'landing') {
     return (
-      <div className="flex min-h-screen items-center justify-center p-4">
-        <div className="max-w-2xl text-center">
-          <h1 className="mb-6 text-4xl font-light text-slate-800">
-            Stay connected with people you care about
-          </h1>
-          <p className="mb-8 text-lg text-slate-600 leading-relaxed">
-            A gentle tool to help you maintain meaningful relationships without
-            the stress. Remember who matters, know when to reach out, and send
-            thoughtful messages that feel authentically you.
-          </p>
-          <div className="space-y-4">
-            <Button
-              onClick={() => setMode('signup')}
-              className="w-full max-w-sm bg-slate-700 hover:bg-slate-800"
-            >
-              Get started
-            </Button>
-            <p className="text-sm text-slate-500">
-              Already have an account?{' '}
-              <button
-                onClick={() => setMode('signin')}
-                className="text-slate-700 hover:underline"
+      <div className="min-h-screen bg-slate-50">
+        <div className="flex min-h-screen items-center justify-center p-4">
+          <div className="max-w-3xl text-center space-y-8">
+            <div className="space-y-6">
+              <h1 className="text-4xl font-bold text-blue-600 mb-2">jpc.crm</h1>
+              <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
+                A personal relationship manager that helps you stay connected
+                with friends and family. Get gentle reminders when it's time to
+                reach out, and craft thoughtful messages that feel authentically
+                you.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
+              <Button
+                onClick={() => setMode('signup')}
+                size="lg"
+                className="px-8 py-6 text-lg font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
               >
-                Sign in
-              </button>
-            </p>
+                Get started
+              </Button>
+              <p className="text-slate-500">
+                Already have an account?{' '}
+                <button
+                  onClick={() => setMode('signin')}
+                  className="text-blue-600 hover:text-blue-700 font-medium underline underline-offset-4 hover:underline-offset-2 transition-all"
+                >
+                  Sign in
+                </button>
+              </p>
+            </div>
+
+            <div className="pt-12 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+              <div className="space-y-3 p-6 bg-white rounded-xl border border-slate-200 shadow-lg">
+                <div className="text-4xl mx-auto w-fit">👥</div>
+                <h3 className="font-semibold text-slate-900">
+                  Remember connections
+                </h3>
+                <p className="text-sm text-slate-600">
+                  Keep track of the people who matter most to you
+                </p>
+              </div>
+              <div className="space-y-3 p-6 bg-white rounded-xl border border-slate-200 shadow-lg">
+                <div className="text-4xl mx-auto w-fit">⏰</div>
+                <h3 className="font-semibold text-slate-900">
+                  Smart reminders
+                </h3>
+                <p className="text-sm text-slate-600">
+                  Get gentle nudges when it's time to reach out
+                </p>
+              </div>
+              <div className="space-y-3 p-6 bg-white rounded-xl border border-slate-200 shadow-lg">
+                <div className="text-4xl mx-auto w-fit">💬</div>
+                <h3 className="font-semibold text-slate-900">
+                  Thoughtful messages
+                </h3>
+                <p className="text-sm text-slate-600">
+                  Send authentic messages that strengthen relationships
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -104,15 +143,13 @@ export function LandingPage() {
 
   if (mode === 'confirm') {
     return (
-      <div className="flex min-h-screen items-center justify-center p-4">
+      <div className="flex min-h-screen items-center justify-center p-4 bg-background">
         <Card className="w-full max-w-md">
           <CardHeader>
-            <CardTitle className="text-center text-slate-800">
-              Check your email
-            </CardTitle>
+            <CardTitle className="text-center">Check your email</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="mb-4 text-sm text-slate-600 text-center">
+            <p className="mb-4 text-sm text-muted-foreground text-center">
               We sent a confirmation code to {email}
             </p>
             <form onSubmit={handleConfirmSignUp} className="space-y-4">
@@ -123,7 +160,7 @@ export function LandingPage() {
                 onChange={(e) => setConfirmationCode(e.target.value)}
                 required
               />
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              {error && <p className="text-sm text-destructive">{error}</p>}
               <Button type="submit" disabled={loading} className="w-full">
                 {loading ? 'Confirming...' : 'Confirm'}
               </Button>
@@ -135,10 +172,10 @@ export function LandingPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-screen items-center justify-center p-4 bg-background">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-center text-slate-800">
+          <CardTitle className="text-center">
             {mode === 'signin' ? 'Welcome back' : 'Create your account'}
           </CardTitle>
         </CardHeader>
@@ -161,7 +198,7 @@ export function LandingPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" disabled={loading} className="w-full">
               {loading
                 ? mode === 'signin'
@@ -172,13 +209,13 @@ export function LandingPage() {
                   : 'Create account'}
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-slate-500">
+          <p className="mt-4 text-center text-sm text-muted-foreground">
             {mode === 'signin'
               ? "Don't have an account? "
               : 'Have an account? '}
             <button
               onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
-              className="text-slate-700 hover:underline"
+              className="text-primary hover:underline"
             >
               {mode === 'signin' ? 'Sign up' : 'Sign in'}
             </button>

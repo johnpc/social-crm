@@ -1,4 +1,4 @@
-# Social CRM
+# jpc.crm
 
 A personal relationship manager that helps you stay in touch with friends and family in a thoughtful, human way.
 
@@ -119,10 +119,21 @@ npx shadcn@latest add [component-name]
 - **Amplify Gen2** - Use for all database operations and backend functions
 - **Strands SDK** - Use TypeScript SDK for any agentic or AI workflows (message generation, etc.)
 
-### UI Components
+### UI Components & Theming
 
 - **shadcn/ui** - Use for all UI components; clean, accessible, and customizable
-- **Tailwind CSS** - For styling and layout (included with shadcn/ui setup)
+- **Tailwind CSS v3** - For styling and layout (standard version, not v4)
+- **Flat UI Design** - Use solid colors, avoid gradients. Prefer slate/blue color palette
+- **Color Strategy**:
+  - Primary brand: `blue-600` with `blue-700` hover states
+  - Text: `slate-900` for headings, `slate-600` for body text
+  - Backgrounds: `slate-50` for page backgrounds, `white` for cards
+  - Borders: `slate-200` for subtle borders
+- **Theming Notes**:
+  - Avoid gradients and glass morphism effects
+  - Use clean, minimal flat design
+  - Stick to the slate/blue palette for consistency
+  - Remove unnecessary visual elements (like colored circles around icons)
 - **Forms** - Use shadcn/ui Form components (includes React Hook Form + Zod validation)
 
 ### Additional Libraries
