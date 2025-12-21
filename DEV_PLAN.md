@@ -8,14 +8,14 @@
 - [x] Set up shadcn/ui with Tailwind CSS
 - [x] Define tech stack and coding guidelines
 
-## Phase 1.5: Authentication & Landing
+## Phase 1.5: Authentication & Landing ✅
 
-- [ ] Create warm, gentle landing page explaining app philosophy
-- [ ] Set up Amplify authentication UI components
-- [ ] Design sign-up/sign-in flow with privacy emphasis
-- [ ] Create gentle onboarding flow for new users
-- [ ] Add empty states and welcome messaging
-- [ ] Include privacy policy and data handling information
+- [x] Create warm, gentle landing page explaining app philosophy
+- [x] Set up Amplify authentication UI components
+- [x] Design sign-up/sign-in flow with privacy emphasis
+- [x] Create gentle onboarding flow for new users
+- [x] Add empty states and welcome messaging
+- [x] Include privacy policy and data handling information
 
 ## Phase 2: Core Data Layer
 
