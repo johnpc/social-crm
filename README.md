@@ -160,3 +160,4 @@ const badFunction = (data: any) => { ... } // ❌ Will cause lint error
   ```
 - **Build validation** - Run `npm run build` after significant code changes to ensure build passes
 - **Environment variables** - Use dotenv library, keep `.env` and `.env.example` files updated
+- **Backend changes** - Run `npx ampx sandbox --once` after modifying Amplify backend definitions
