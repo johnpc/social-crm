@@ -1,6 +1,38 @@
 import type { Schema } from '../../data/resource';
 import { Agent, tool } from '@strands-agents/sdk';
 import { z } from 'zod';
+import { Amplify } from 'aws-amplify';
+import { generateClient } from 'aws-amplify/data';
+
+Amplify.configure(
+  {
+    API: {
+      GraphQL: {
+        endpoint: process.env.AMPLIFY_DATA_GRAPHQL_ENDPOINT!,
+        region: process.env.AWS_REGION!,
+        defaultAuthMode: 'identityPool',
+      },
+    },
+  },
+  {
+    Auth: {
+      credentialsProvider: {
+        getCredentialsAndIdentityId: async () => ({
+          credentials: {
+            accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
+            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+            sessionToken: process.env.AWS_SESSION_TOKEN!,
+          },
+        }),
+        clearCredentialsAndIdentityId: () => {
+          /* noop */
+        },
+      },
+    },
+  }
+);
+
+const client = generateClient<Schema>();
 
 type Handler = Schema['generateMessage']['functionHandler'];
 
@@ -59,9 +91,9 @@ export const handler: Handler = async (event) => {
         callback: async () => {
           return JSON.stringify(
             contactData.interactions.map((interaction) => ({
-              date: interaction.createdAt,
+              date: interaction.interactionDate,
               notes: interaction.notes || 'Had a conversation',
-              type: interaction.type,
+              createdAt: interaction.createdAt,
             }))
           );
         },
@@ -109,22 +141,24 @@ export const handler: Handler = async (event) => {
 };
 
 async function getContactWithInteractions(contactId: string) {
-  // TODO: Implement actual Amplify Data client usage
-  // This would require importing and configuring the Amplify client
-  // For now, returning mock structure until we implement the data layer
-  return {
-    contact: {
-      id: contactId,
-      name: 'Mock Contact',
-      relationshipTag: 'friend',
-      notes: '',
-      preferredCadence: 'monthly' as const,
-      lastContactedAt: new Date().toISOString(),
-    },
-    interactions: [] as Array<{
-      createdAt: string;
-      notes: string;
-      type: string;
-    }>,
-  };
+  try {
+    // Fetch contact
+    const contactResponse = await client.models.Contact.get({ id: contactId });
+    if (!contactResponse.data) {
+      throw new Error('Contact not found');
+    }
+
+    // Fetch interactions for this contact
+    const interactionsResponse = await client.models.Interaction.list({
+      filter: { contactId: { eq: contactId } },
+    });
+
+    return {
+      contact: contactResponse.data,
+      interactions: interactionsResponse.data || [],
+    };
+  } catch (error) {
+    console.error('Error fetching contact data:', error);
+    throw error;
+  }
 }
