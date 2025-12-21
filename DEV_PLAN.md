@@ -49,21 +49,21 @@
 - [x] Show interaction history on contact detail page
 - [x] Update lastContactedAt when interactions are logged
 
-## Phase 5: Cadence Logic & Reminders
+## Phase 5: Cadence Logic & Reminders ✅
 
-- [ ] Implement cadence calculation logic with date-fns
-- [ ] Create "gentle states" logic (still fresh, nice time soon, etc.)
-- [ ] Build dashboard showing contacts ready for outreach
-- [ ] Add sorting/filtering by cadence status
+- [x] Implement cadence calculation logic with date-fns
+- [x] Create "gentle states" logic (Fresh, Soon, Reconnect)
+- [x] Build dashboard showing contacts ready for outreach
+- [x] Add sorting/filtering by cadence status
 - [ ] Create reminder notifications (gentle, non-pushy)
 
-## Phase 6: Interaction Logging
+## Phase 6: Interaction Logging ✅
 
-- [ ] Add "We talked" button/functionality
-- [ ] Create interaction history view
-- [ ] Implement breadcrumb notes for interactions
-- [ ] Update last contacted date automatically
-- [ ] Show interaction timeline for each contact
+- [x] Add "We talked" button/functionality
+- [x] Create interaction history view
+- [x] Implement notes for interactions
+- [x] Update last contacted date automatically
+- [x] Show interaction timeline for each contact
 
 ## Phase 7: Message Suggestions (AI Integration)
 
