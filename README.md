@@ -2,6 +2,16 @@
 
 A personal relationship manager that helps you stay in touch with friends and family in a thoughtful, human way.
 
+## Screenshots
+
+<div align="center">
+  <img src="screenshots/resized_01.png" width="200" alt="Dashboard" />
+  <img src="screenshots/resized_02.png" width="200" alt="Contact List" />
+  <img src="screenshots/resized_03.png" width="200" alt="Add Contact" />
+  <img src="screenshots/resized_04.png" width="200" alt="Contact Detail" />
+  <img src="screenshots/resized_05.png" width="200" alt="Settings" />
+</div>
+
 ## Purpose
 
 This app is designed around kindness, emotional warmth, and reducing mental load around staying connected to people you care about. It's not about productivity, hustle, or networking—it's about being a better friend and family member without stress.
