@@ -150,7 +150,7 @@ async function getContactWithInteractions(contactId: string) {
 
     const interactions =
       interactionsResponse.Items?.map((item) =>
-        unmarshall(item as Record<string, unknown>)
+        unmarshall(item as Record<string, AttributeValue>)
       ) || [];
 
     return {
