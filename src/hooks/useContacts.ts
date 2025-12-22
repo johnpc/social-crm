@@ -95,6 +95,15 @@ export function useContacts() {
       });
       return data;
     },
+    onSuccess: (newContact) => {
+      // Optimistically update the cache
+      if (newContact) {
+        queryClient.setQueryData(
+          ['contacts'],
+          (old: Schema['Contact']['type'][] = []) => [...old, newContact]
+        );
+      }
+    },
   });
 
   const updateContactMutation = useMutation({
@@ -128,6 +137,14 @@ export function useContacts() {
     mutationFn: async (id: string) => {
       await client.models.Contact.delete({ id });
       return id;
+    },
+    onSuccess: (deletedId) => {
+      // Optimistically update the cache
+      queryClient.setQueryData(
+        ['contacts'],
+        (old: Schema['Contact']['type'][] = []) =>
+          old.filter((c) => c.id !== deletedId)
+      );
     },
   });
 
