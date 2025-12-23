@@ -49,5 +49,9 @@
 	<true/>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>This app sends gentle weekly reminders to help you stay connected with friends and family.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app uses the camera to take photos for your contacts.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app accesses your photo library to select photos for your contacts.</string>
 </dict>
 </plist>
